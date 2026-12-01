@@ -1,0 +1,52 @@
+@model IEnumerable<Specialization>
+@{
+    ViewData["Title"] = "Specializations";
+}
+
+<h1>Specializations</h1>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<form asp-action="Create" method="post" class="row g-2 mb-4">
+    <div class="col-md-4">
+        <label for="name" class="form-label">Name</label>
+        <input type="text" id="name" name="name" class="form-control" required maxlength="100" />
+    </div>
+    <div class="col-md-5">
+        <label for="description" class="form-label">Description</label>
+        <input type="text" id="description" name="description" class="form-control" maxlength="500" />
+    </div>
+    <div class="col-md-3 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary">Add specialization</button>
+    </div>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var specialization in Model)
+        {
+            <tr>
+                <td>@specialization.Name</td>
+                <td>@specialization.Description</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@specialization.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                    <form asp-action="Delete" method="post" class="d-inline"
+                          onsubmit="return confirm('Delete this specialization?');">
+                        <input type="hidden" name="id" value="@specialization.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

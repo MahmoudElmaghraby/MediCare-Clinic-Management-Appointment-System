@@ -40,4 +40,43 @@ public class SpecializationService : ISpecializationService
 
         return specialization;
     }
+
+    public Task<Specialization?> GetByIdAsync(int id)
+    {
+        return _unitOfWork.Specializations.GetByIdAsync(id);
+    }
+
+    public async Task UpdateAsync(int id, string name, string? description)
+    {
+        var specialization = _factory.Create(name, description);
+        var current = await _unitOfWork.Specializations.GetByIdAsync(id)
+            ?? throw new InvalidOperationException("Specialization not found.");
+
+        var duplicate = await _unitOfWork.Specializations.GetByNameAsync(specialization.Name);
+        if (duplicate is not null && duplicate.Id != id)
+        {
+            throw new InvalidOperationException(
+                "A specialization with this name already exists.");
+        }
+
+        current.Name = specialization.Name;
+        current.Description = specialization.Description;
+        await _unitOfWork.SaveChangesAsync();
+    }
+
+    public async Task DeleteAsync(int id)
+    {
+        var specialization = await _unitOfWork.Specializations.GetByIdAsync(id)
+            ?? throw new InvalidOperationException("Specialization not found.");
+
+        var inUse = await _unitOfWork.Doctors.FindAsync(d => d.SpecializationId == id);
+        if (inUse.Count > 0)
+        {
+            throw new InvalidOperationException(
+                "This specialization cannot be deleted because doctors use it.");
+        }
+
+        _unitOfWork.Specializations.Remove(specialization);
+        await _unitOfWork.SaveChangesAsync();
+    }
 }

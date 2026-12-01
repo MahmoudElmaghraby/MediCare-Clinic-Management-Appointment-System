@@ -1,0 +1,80 @@
+@model PagedResult<Appointment>
+@{
+    ViewData["Title"] = "Appointments";
+    var totalPages = (int)Math.Ceiling((double)Model.TotalCount / Model.PageSize);
+}
+
+<h1>Appointments</h1>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <label for="doctorId" class="form-label">Doctor</label>
+        <select id="doctorId" name="doctorId" asp-items="ViewBag.Doctors" class="form-select">
+            <option value="">All doctors</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label for="status" class="form-label">Status</label>
+        <select id="status" name="status" asp-items="ViewBag.Statuses" class="form-select">
+            <option value="">All statuses</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label for="from" class="form-label">From</label>
+        <input type="date" id="from" name="from" value="@(ViewBag.From is DateTime f ? f.ToString("yyyy-MM-dd") : "")" class="form-control" />
+    </div>
+    <div class="col-md-2">
+        <label for="to" class="form-label">To</label>
+        <input type="date" id="to" name="to" value="@(ViewBag.To is DateTime t ? t.ToString("yyyy-MM-dd") : "")" class="form-control" />
+    </div>
+    <div class="col-md-3 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary">Filter</button>
+    </div>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Start</th>
+            <th>Doctor</th>
+            <th>Patient</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var appointment in Model.Items)
+        {
+            <tr>
+                <td>@appointment.StartAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                <td>@appointment.Doctor?.User?.FullName</td>
+                <td>@appointment.Patient?.User?.FullName</td>
+                <td>@appointment.Status</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (Model.TotalCount == 0)
+{
+    <p>No appointments match these filters.</p>
+}
+
+@if (totalPages > 1)
+{
+    <nav aria-label="Appointments pages">
+        <ul class="pagination">
+            @for (var pageNumber = 1; pageNumber <= totalPages; pageNumber++)
+            {
+                <li class="page-item @(pageNumber == Model.Page ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-doctorId="@ViewBag.DoctorId"
+                       asp-route-status="@ViewBag.Status"
+                       asp-route-from="@(ViewBag.From is DateTime f ? f.ToString("yyyy-MM-dd") : null)"
+                       asp-route-to="@(ViewBag.To is DateTime t ? t.ToString("yyyy-MM-dd") : null)"
+                       asp-route-page="@pageNumber">@pageNumber</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

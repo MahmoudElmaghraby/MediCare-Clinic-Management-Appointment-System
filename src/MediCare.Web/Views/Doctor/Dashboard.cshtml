@@ -1,0 +1,118 @@
+@using MediCare.Data.Entities
+@using MediCare.Web.ViewModels
+@model DoctorDashboardViewModel
+
+@{
+    var cairo = TimeZoneInfo.FindSystemTimeZoneById("Africa/Cairo");
+    string Badge(AppointmentStatus status) => status switch
+    {
+        AppointmentStatus.Pending => "bg-warning text-dark",
+        AppointmentStatus.Confirmed => "bg-primary",
+        AppointmentStatus.Completed => "bg-success",
+        AppointmentStatus.Cancelled => "bg-secondary",
+        AppointmentStatus.NoShow => "bg-danger",
+        _ => "bg-secondary"
+    };
+}
+
+<h2>Doctor dashboard</h2>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success">@message</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="mb-3">
+    <a class="btn btn-outline-secondary" asp-action="Dashboard" asp-route-date="@Model.Date.AddDays(-1).ToString("yyyy-MM-dd")">Previous day</a>
+    <strong class="mx-2">@Model.Date.ToString("yyyy-MM-dd")</strong>
+    <a class="btn btn-outline-secondary" asp-action="Dashboard" asp-route-date="@Model.Date.AddDays(1).ToString("yyyy-MM-dd")">Next day</a>
+    <a class="btn btn-outline-primary ms-3" asp-action="Schedule">Working hours &amp; vacations</a>
+</div>
+
+<ul class="nav nav-tabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#daily" type="button" role="tab">Daily</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#weekly" type="button" role="tab">Weekly</button>
+    </li>
+</ul>
+
+<div class="tab-content pt-3">
+    <div class="tab-pane fade show active" id="daily" role="tabpanel">
+        @if (Model.Appointments.Count == 0)
+        {
+            <p class="text-muted">No appointments on this day.</p>
+        }
+        else
+        {
+            <table class="table">
+                <thead>
+                    <tr><th>Time (Cairo)</th><th>Patient</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var appointment in Model.Appointments)
+                    {
+                        <tr>
+                            <td>@TimeZoneInfo.ConvertTimeFromUtc(appointment.StartAt, cairo).ToString("HH:mm")</td>
+                            <td>
+                                @appointment.Patient?.User?.FullName
+                                @if (!string.IsNullOrWhiteSpace(appointment.Notes))
+                                {
+                                    <br /><span class="text-muted">@appointment.Notes</span>
+                                }
+                            </td>
+                            <td><span class="badge @Badge(appointment.Status)">@appointment.Status</span></td>
+                            <td>
+                                @if (appointment.Status == AppointmentStatus.Pending)
+                                {
+                                    <form asp-action="Confirm" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@appointment.Id" />
+                                        <button type="submit" class="btn btn-sm btn-success">Confirm</button>
+                                    </form>
+                                    <form asp-action="Reject" method="post" class="d-inline ms-1">
+                                        <input type="hidden" name="id" value="@appointment.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                                    </form>
+                                }
+                                @if (appointment.Status == AppointmentStatus.Confirmed)
+                                {
+                                    <a asp-controller="MedicalRecords" asp-action="Create" asp-route-appointmentId="@appointment.Id" class="btn btn-sm btn-outline-primary">Write record</a>
+                                    <a asp-controller="Prescriptions" asp-action="Create" asp-route-appointmentId="@appointment.Id" class="btn btn-sm btn-outline-primary ms-1">Prescribe</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+    <div class="tab-pane fade" id="weekly" role="tabpanel">
+        @if (Model.WeekAppointments.Count == 0)
+        {
+            <p class="text-muted">No appointments this week.</p>
+        }
+        else
+        {
+            <table class="table">
+                <thead>
+                    <tr><th>When (Cairo)</th><th>Patient</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var appointment in Model.WeekAppointments)
+                    {
+                        <tr>
+                            <td>@TimeZoneInfo.ConvertTimeFromUtc(appointment.StartAt, cairo).ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@appointment.Patient?.User?.FullName</td>
+                            <td><span class="badge @Badge(appointment.Status)">@appointment.Status</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
