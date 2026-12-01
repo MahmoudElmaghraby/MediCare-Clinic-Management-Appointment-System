@@ -1,0 +1,70 @@
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<h1>Reports</h1>
+
+<p>Cancelled appointments: <strong>@ViewBag.Cancellations</strong></p>
+
+<p>
+    <a asp-action="ExportPdf" class="btn btn-primary">Download PDF</a>
+    <a asp-action="ExportExcel" class="btn btn-success">Download Excel</a>
+</p>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5 card-title">Appointments per doctor</h2>
+                <canvas id="per-doctor-chart" aria-label="Bar chart of appointments per doctor" role="img"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5 card-title">Appointments by specialization</h2>
+                <canvas id="by-specialization-chart" aria-label="Pie chart of appointments by specialization" role="img"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5 card-title">Monthly trend</h2>
+                <canvas id="monthly-trend-chart" aria-label="Line chart of appointments per month" role="img"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5 card-title">New patients per month</h2>
+                <canvas id="new-patients-chart" aria-label="Bar chart of new patients per month" role="img"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        async function loadChart(url, canvasId, type) {
+            const response = await fetch(url);
+            const points = await response.json();
+            new Chart(document.getElementById(canvasId), {
+                type,
+                data: {
+                    labels: points.map(p => p.label ?? p.month),
+                    datasets: [{ data: points.map(p => p.count) }]
+                },
+                options: { plugins: { legend: { display: type === 'pie' } } }
+            });
+        }
+
+        loadChart('@Url.Action("PerDoctor")', 'per-doctor-chart', 'bar');
+        loadChart('@Url.Action("BySpecialization")', 'by-specialization-chart', 'pie');
+        loadChart('@Url.Action("MonthlyTrend")', 'monthly-trend-chart', 'line');
+        loadChart('@Url.Action("NewPatientsPerMonth")', 'new-patients-chart', 'bar');
+    </script>
+}

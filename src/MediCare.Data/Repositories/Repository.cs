@@ -1,3 +1,5 @@
+using System.Linq.Expressions;
+
 using MediCare.Data.Entities;
 using MediCare.Data.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -9,7 +11,7 @@ namespace MediCare.Data.Repositories;
 /// </summary>
 public class Repository<T> : IRepository<T> where T : BaseEntity
 {
-    protected Repository(ApplicationDbContext context)
+    public Repository(ApplicationDbContext context)
     {
         Context = context;
         DbSet = context.Set<T>();
@@ -27,6 +29,11 @@ public class Repository<T> : IRepository<T> where T : BaseEntity
     public async Task<List<T>> ListAsync()
     {
         return await DbSet.ToListAsync();
+    }
+
+    public async Task<List<T>> FindAsync(Expression<Func<T, bool>> predicate)
+    {
+        return await DbSet.Where(predicate).ToListAsync();
     }
 
     public async Task AddAsync(T entity)

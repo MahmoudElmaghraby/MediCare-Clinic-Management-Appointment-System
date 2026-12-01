@@ -1,0 +1,31 @@
+# Render Blueprint for MediCare — free tier, no credit card.
+# In the Render dashboard: New -> Blueprint -> connect the GitHub repo.
+# Render builds the Dockerfile in this repo and gives the site a public
+# https://...onrender.com URL. Free tier: 750 instance hours/month,
+# 512 MB RAM, sleeps after 15 minutes idle (first request after sleep
+# takes about a minute to wake up).
+services:
+  - type: web
+    name: medicare-clinic
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    region: frankfurt
+    branch: main
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Database__Provider
+        value: Sqlite
+      - key: Seed__DemoData
+        value: "true"
+      # Set these two in the Render dashboard (Environment -> Environment
+      # Variables) after the first deploy; they are not in this file.
+      # - key: Seed__AdminPassword
+      #   sync: false
+      # - key: ConnectionStrings__DefaultConnection
+      #   value: "Data Source=App_Data/medicare.db"
+      #   sync: false

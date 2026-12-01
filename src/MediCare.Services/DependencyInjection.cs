@@ -2,6 +2,8 @@ using MediCare.Data;
 using MediCare.Services.Factories;
 using MediCare.Services.Implementations;
 using MediCare.Services.Interfaces;
+using MediCare.Services.Notifications;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -19,15 +21,78 @@ public static class DependencyInjection
     {
         services.AddMediCareData(configuration);
 
+        services.Configure<NotificationOptions>(options =>
+        {
+            options.TwilioAccountSid = configuration["Twilio:AccountSid"];
+            options.TwilioAuthToken = configuration["Twilio:AuthToken"];
+            options.TwilioFromNumber = configuration["Twilio:FromNumber"];
+            options.SendGridApiKey = configuration["SendGrid:ApiKey"];
+            options.SendGridFromEmail = configuration["SendGrid:FromEmail"];
+            options.SendGridFromName = configuration["SendGrid:FromName"];
+        });
+
         services.AddSingleton<SpecializationFactory>();
+        services.AddSingleton<AppointmentFactory>();
         services.AddScoped<ISpecializationService, SpecializationService>();
+        services.AddScoped<IDoctorService, DoctorService>();
+        services.AddScoped<IAppointmentService, AppointmentService>();
+        services.AddScoped<IScheduleService, ScheduleService>();
+        services.AddScoped<IMedicalRecordService, MedicalRecordService>();
+        services.AddScoped<IPrescriptionService, PrescriptionService>();
+        services.AddScoped<IProfileService, ProfileService>();
+        services.AddScoped<IAdminService, AdminService>();
+        services.AddScoped<IReportService, ReportService>();
+        services.AddScoped<SmsSender>();
+        services.AddScoped<EmailSender>();
+        services.AddScoped<NotificationFactory>();
+        services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IAccountService, AccountService>();
 
         return services;
     }
 
-    public static async Task SeedMediCareAsync(this IServiceProvider services)
+    /// <summary>
+    /// Applies pending EF Core migrations. Only for relational databases
+    /// (SQL Server / Azure SQL); InMemory and other non-relational
+    /// providers used in tests skip this. Call it at startup before
+    /// seeding, so a fresh hosted database works without a manual
+    /// `dotnet ef database update`.
+    /// </summary>
+    public static async Task MigrateMediCareAsync(this IServiceProvider services)
+    {
+        var context = services.GetRequiredService<ApplicationDbContext>();
+        if (!context.Database.IsRelational())
+        {
+            return;
+        }
+
+        if (string.Equals(context.Database.ProviderName, "Microsoft.EntityFrameworkCore.Sqlite", StringComparison.Ordinal))
+        {
+            // SQLite has no migration set (the migrations are SQL Server);
+            // create the schema from the current model instead. The file
+            // folder must exist first, otherwise SQLite fails to open it.
+            var file = context.Database.GetDbConnection().DataSource;
+            var directory = Path.GetDirectoryName(Path.GetFullPath(file));
+            if (!string.IsNullOrEmpty(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            await context.Database.EnsureCreatedAsync();
+            return;
+        }
+
+        await context.Database.MigrateAsync();
+    }
+
+    public static async Task SeedMediCareAsync(
+        this IServiceProvider services,
+        IConfiguration configuration,
+        bool isDevelopment)
     {
         await RoleSeeder.SeedRolesAsync(services);
+        await AdminSeeder.SeedAdminAsync(services, configuration, isDevelopment);
+        await DataSeeder.SeedCatalogAsync(services);
+        await DemoSeeder.SeedDemoDataAsync(services, isDevelopment, configuration["Seed:DemoData"] == "true");
     }
 }
