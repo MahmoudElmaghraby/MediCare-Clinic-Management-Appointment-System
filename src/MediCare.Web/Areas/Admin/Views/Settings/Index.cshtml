@@ -1,0 +1,31 @@
+@model ClinicSettings
+@{
+    ViewData["Title"] = "Clinic settings";
+}
+
+<h1>Clinic settings</h1>
+
+<form asp-action="Index" method="post" class="col-md-6">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label">Clinic name</label>
+        <input asp-for="Name" class="form-control" maxlength="200" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Address" class="form-label">Address</label>
+        <input asp-for="Address" class="form-control" maxlength="500" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Phone" class="form-label">Phone</label>
+        <input asp-for="Phone" class="form-control" maxlength="50" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label">Email</label>
+        <input asp-for="Email" type="email" class="form-control" maxlength="200" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="DefaultSlotLengthMinutes" class="form-label">Default slot length (minutes)</label>
+        <input asp-for="DefaultSlotLengthMinutes" type="number" min="5" max="240" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-primary">Save</button>
+</form>
