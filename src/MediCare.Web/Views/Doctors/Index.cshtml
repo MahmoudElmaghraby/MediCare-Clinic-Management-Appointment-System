@@ -1,0 +1,70 @@
+@using MediCare.Web.ViewModels
+@model DoctorFilterViewModel
+
+<h2>Doctors</h2>
+
+<form method="get" class="row g-3 mb-4">
+    <div class="col-md-4">
+        <label asp-for="SpecializationId" class="form-label">Specialization</label>
+        <select asp-for="SpecializationId" class="form-select">
+            <option value="">All specializations</option>
+            @foreach (var specialization in Model.Specializations)
+            {
+                <option value="@specialization.Id">@specialization.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Location" class="form-label">Location</label>
+        <input asp-for="Location" class="form-control" placeholder="City or area" />
+    </div>
+    <div class="col-md-3">
+        <label asp-for="AvailabilityDay" class="form-label">Available on</label>
+        <select asp-for="AvailabilityDay" class="form-select">
+            <option value="">Any day</option>
+            @foreach (DayOfWeek day in Enum.GetValues<DayOfWeek>())
+            {
+                <option value="@day">@day</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-1 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary">Filter</button>
+    </div>
+</form>
+
+@if (Model.Doctors.Count == 0)
+{
+    <p class="text-muted">No doctors match these filters yet.</p>
+}
+else
+{
+    <div class="row">
+        @foreach (var doctor in Model.Doctors)
+        {
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">@doctor.User?.FullName</h5>
+                        <p class="card-text">
+                            @(doctor.Specialization?.Name ?? "General")
+                            @if (!string.IsNullOrWhiteSpace(doctor.Location))
+                            {
+                                <br />@doctor.Location
+                            }
+                        </p>
+                        @if (!string.IsNullOrWhiteSpace(doctor.Bio))
+                        {
+                            <p class="card-text text-muted">@doctor.Bio</p>
+                        }
+                        @if (doctor.ConsultationFee.HasValue)
+                        {
+                            <p class="card-text">Consultation fee: @doctor.ConsultationFee.Value.ToString("0.00") EGP (cash)</p>
+                        }
+                        <a asp-action="Details" asp-route-id="@doctor.Id" class="btn btn-outline-primary">View profile</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

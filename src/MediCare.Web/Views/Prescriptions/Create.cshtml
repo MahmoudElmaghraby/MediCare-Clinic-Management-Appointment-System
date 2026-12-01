@@ -1,0 +1,60 @@
+@using MediCare.Web.ViewModels
+@model PrescriptionViewModel
+
+<h2>Issue prescription</h2>
+
+<form asp-action="Create" method="post">
+    <input type="hidden" asp-for="AppointmentId" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Notes"></label>
+        <textarea asp-for="Notes" class="form-control"></textarea>
+    </div>
+
+    <h3>Medications</h3>
+    <div id="items">
+        @for (var i = 0; i < Model.Items.Count; i++)
+        {
+            <div class="row g-3 mb-2 item-row">
+                <div class="col-md-3">
+                    <input name="Items[@i].MedicationName" value="@Model.Items[i].MedicationName" class="form-control" placeholder="Medication" />
+                </div>
+                <div class="col-md-2">
+                    <input name="Items[@i].Dosage" value="@Model.Items[i].Dosage" class="form-control" placeholder="Dosage" />
+                </div>
+                <div class="col-md-2">
+                    <input name="Items[@i].Frequency" value="@Model.Items[i].Frequency" class="form-control" placeholder="Frequency" />
+                </div>
+                <div class="col-md-2">
+                    <input name="Items[@i].Duration" value="@Model.Items[i].Duration" class="form-control" placeholder="Duration" />
+                </div>
+                <div class="col-md-3">
+                    <input name="Items[@i].Instructions" value="@Model.Items[i].Instructions" class="form-control" placeholder="Instructions (optional)" />
+                </div>
+            </div>
+        }
+    </div>
+
+    <button type="button" id="addRow" class="btn btn-outline-secondary mb-3">Add medication</button>
+    <br />
+    <button type="submit" class="btn btn-primary">Issue prescription</button>
+</form>
+
+@section Scripts {
+    <script>
+        document.getElementById('addRow').addEventListener('click', function () {
+            var items = document.getElementById('items');
+            var index = items.querySelectorAll('.item-row').length;
+            var row = document.createElement('div');
+            row.className = 'row g-3 mb-2 item-row';
+            row.innerHTML =
+                '<div class="col-md-3"><input name="Items[' + index + '].MedicationName" class="form-control" placeholder="Medication" /></div>' +
+                '<div class="col-md-2"><input name="Items[' + index + '].Dosage" class="form-control" placeholder="Dosage" /></div>' +
+                '<div class="col-md-2"><input name="Items[' + index + '].Frequency" class="form-control" placeholder="Frequency" /></div>' +
+                '<div class="col-md-2"><input name="Items[' + index + '].Duration" class="form-control" placeholder="Duration" /></div>' +
+                '<div class="col-md-3"><input name="Items[' + index + '].Instructions" class="form-control" placeholder="Instructions (optional)" /></div>';
+            items.appendChild(row);
+        });
+    </script>
+}

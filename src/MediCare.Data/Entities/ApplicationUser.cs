@@ -9,4 +9,6 @@ public class ApplicationUser : IdentityUser
     public DateTime? DateOfBirth { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public NotificationPreference NotificationPreference { get; set; } = NotificationPreference.Both;
 }

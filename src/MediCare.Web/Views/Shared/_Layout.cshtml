@@ -1,6 +1,7 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
 <head>
+    <script>try { var t = localStorage.getItem("medicare-theme"); if (t) document.documentElement.setAttribute("data-bs-theme", t); } catch (e) { }</script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - MediCare</title>
@@ -9,8 +10,9 @@
     <link rel="stylesheet" href="~/MediCare.Web.styles.css" asp-append-version="true" />
 </head>
 <body>
+    <div id="notification-toasts" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1080"></div>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm bg-body-tertiary border-bottom box-shadow mb-3">
             <div class="container-fluid">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">MediCare</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
@@ -20,12 +22,59 @@
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Doctors" asp-action="Index">Doctors</a>
+                        </li>
+                        @if (User.IsInRole("Patient"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Appointments" asp-action="Index">My appointments</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Profile" asp-action="Index">Profile</a>
+                            </li>
+                        }
+                        @if (User.IsInRole("Doctor"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Doctor" asp-action="Dashboard">Dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Doctor" asp-action="Schedule">Schedule</a>
+                            </li>
+                        }
+                        @if (User.IsInRole("Doctor"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="DoctorArea">Doctor area</a>
+                            </li>
+                        }
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Admin</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Doctors" asp-action="Index">Doctors</a></li>
+                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Patients" asp-action="Index">Patients</a></li>
+                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Specializations" asp-action="Index">Specializations</a></li>
+                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Appointments" asp-action="Index">Appointments</a></li>
+                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Settings" asp-action="Index">Settings</a></li>
+                                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Reports" asp-action="Index">Reports</a></li>
+                            </ul>
+                        </li>
+                    }
                     </ul>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <span class="navbar-text">Notifications <span id="notification-badge" class="badge bg-danger" style="display:none">0</span></span>
+                    }
+                    <button id="theme-toggle" type="button" class="btn btn-outline-secondary btn-sm me-2" aria-label="Toggle dark mode" title="Toggle dark mode">&#127769; Dark</button>
+                    <partial name="_LoginPartial" />
                 </div>
             </div>
         </nav>
@@ -43,6 +92,8 @@
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+    <script src="~/js/notifications.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

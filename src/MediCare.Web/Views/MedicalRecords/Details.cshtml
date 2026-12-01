@@ -1,0 +1,57 @@
+@using MediCare.Data.Entities
+@model MedicalRecord
+
+<h2>Medical record</h2>
+
+<dl class="row">
+    <dt class="col-sm-3">Diagnosis</dt>
+    <dd class="col-sm-9">@Model.Diagnosis</dd>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Symptoms))
+    {
+        <dt class="col-sm-3">Symptoms</dt>
+        <dd class="col-sm-9">@Model.Symptoms</dd>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.Treatment))
+    {
+        <dt class="col-sm-3">Treatment</dt>
+        <dd class="col-sm-9">@Model.Treatment</dd>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.Notes))
+    {
+        <dt class="col-sm-3">Notes</dt>
+        <dd class="col-sm-9">@Model.Notes</dd>
+    }
+
+    <dt class="col-sm-3">Created</dt>
+    <dd class="col-sm-9">@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC</dd>
+</dl>
+
+<h3>Files</h3>
+@if (Model.Files.Count == 0)
+{
+    <p class="text-muted">No files attached.</p>
+}
+else
+{
+    <ul>
+        @foreach (var file in Model.Files)
+        {
+            <li>
+                <a asp-action="Download" asp-route-id="@file.Id">@file.OriginalFileName</a>
+                <span class="text-muted">(@(file.SizeBytes / 1024) KB)</span>
+            </li>
+        }
+    </ul>
+}
+
+@if (User.IsInRole("Doctor"))
+{
+    <a asp-controller="Doctor" asp-action="Dashboard" class="btn btn-outline-secondary">Back to dashboard</a>
+}
+else
+{
+    <a asp-controller="Profile" asp-action="Index" class="btn btn-outline-secondary">Back to profile</a>
+}

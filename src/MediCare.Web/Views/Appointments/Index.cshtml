@@ -1,0 +1,77 @@
+@using MediCare.Data.Entities
+@model List<Appointment>
+
+@{
+    var cairo = TimeZoneInfo.FindSystemTimeZoneById("Africa/Cairo");
+    string Badge(AppointmentStatus status) => status switch
+    {
+        AppointmentStatus.Pending => "bg-warning text-dark",
+        AppointmentStatus.Confirmed => "bg-primary",
+        AppointmentStatus.Completed => "bg-success",
+        AppointmentStatus.Cancelled => "bg-secondary",
+        AppointmentStatus.NoShow => "bg-danger",
+        _ => "bg-secondary"
+    };
+}
+
+<h2>My appointments</h2>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success">@message</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">You have no appointments yet. <a asp-controller="Doctors" asp-action="Index">Browse doctors</a>.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Doctor</th>
+                <th>When (Cairo)</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var appointment in Model)
+            {
+                <tr>
+                    <td>
+                        @appointment.Doctor?.User?.FullName
+                        <br /><span class="text-muted">@appointment.Doctor?.Specialization?.Name</span>
+                    </td>
+                    <td>@TimeZoneInfo.ConvertTimeFromUtc(appointment.StartAt, cairo).ToString("yyyy-MM-dd HH:mm")</td>
+                    <td><span class="badge @Badge(appointment.Status)">@appointment.Status</span></td>
+                    <td>
+                        @if (appointment.Status == AppointmentStatus.Pending || appointment.Status == AppointmentStatus.Confirmed)
+                        {
+                            <form asp-action="Cancel" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@appointment.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                            </form>
+                            <form asp-action="Reschedule" method="post" class="d-inline ms-1">
+                                <input type="hidden" name="id" value="@appointment.Id" />
+                                <input type="datetime-local" name="newStartAt" required
+                                       value="@TimeZoneInfo.ConvertTimeFromUtc(appointment.StartAt, cairo).ToString("yyyy-MM-ddTHH:mm")" />
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Reschedule</button>
+                            </form>
+                            <div class="form-text">Cancel or reschedule up to 2 hours before the start time.</div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(appointment.CancellationReason))
+                        {
+                            <div class="text-muted small">@appointment.CancellationReason</div>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

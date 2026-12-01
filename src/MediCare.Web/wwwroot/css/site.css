@@ -19,4 +19,87 @@ html {
 
 body {
   margin-bottom: 60px;
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
+}
+
+.navbar-brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* Home hero: a blue gradient in light mode, a deeper one in dark mode. */
+.hero {
+  background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%);
+  color: #fff;
+}
+
+.hero .badge {
+  color: #0d6efd;
+}
+
+.hero .btn-outline-light {
+  color: #fff;
+}
+
+.stat-card {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  backdrop-filter: blur(2px);
+}
+
+.step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--bs-primary);
+  color: #fff;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+.step-card,
+.doctor-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.step-card:hover,
+.doctor-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.12);
+}
+
+.doctor-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.demo-card {
+  border-style: dashed;
+}
+
+/* Dark mode extras on top of Bootstrap 5.3 data-bs-theme. */
+[data-bs-theme="dark"] .hero {
+  background: linear-gradient(135deg, #0a58ca 0%, #084298 100%);
+}
+
+[data-bs-theme="dark"] .step-card:hover,
+[data-bs-theme="dark"] .doctor-card:hover {
+  box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.45);
+}
+
+[data-bs-theme="dark"] .btn:focus,
+[data-bs-theme="dark"] .btn:active:focus {
+  box-shadow: 0 0 0 0.1rem #212529, 0 0 0 0.25rem #258cfb;
 }

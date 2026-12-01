@@ -1,3 +1,5 @@
+using System.Linq.Expressions;
+
 using MediCare.Data.Entities;
 
 namespace MediCare.Data.Interfaces;
@@ -10,6 +12,8 @@ public interface IRepository<T> where T : BaseEntity
     Task<T?> GetByIdAsync(int id);
 
     Task<List<T>> ListAsync();
+
+    Task<List<T>> FindAsync(Expression<Func<T, bool>> predicate);
 
     Task AddAsync(T entity);
 

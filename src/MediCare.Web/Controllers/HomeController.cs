@@ -1,24 +1,51 @@
 using System.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
+using MediCare.Services.Interfaces;
 using MediCare.Web.Models;
+using MediCare.Web.ViewModels;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace MediCare.Web.Controllers;
 
 public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
+    private readonly IDoctorService _doctorService;
+    private readonly ISpecializationService _specializationService;
 
-    public HomeController(ILogger<HomeController> logger)
+    public HomeController(
+        ILogger<HomeController> logger,
+        IDoctorService doctorService,
+        ISpecializationService specializationService)
     {
         _logger = logger;
+        _doctorService = doctorService;
+        _specializationService = specializationService;
     }
 
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
+    {
+        var doctors = await _doctorService.ListApprovedAsync();
+        var specializations = await _specializationService.ListAsync();
+
+        var model = new HomeViewModel
+        {
+            FeaturedDoctors = doctors.Take(6).ToList(),
+            Specializations = specializations,
+            DoctorCount = doctors.Count,
+            SpecializationCount = specializations.Count
+        };
+
+        return View(model);
+    }
+
+    public IActionResult Privacy()
     {
         return View();
     }
 
-    public IActionResult Privacy()
+    [Authorize(Roles = "Doctor")]
+    public IActionResult DoctorArea()
     {
         return View();
     }
