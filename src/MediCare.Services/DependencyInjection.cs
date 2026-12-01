@@ -21,7 +21,13 @@ public static class DependencyInjection
 
         services.AddSingleton<SpecializationFactory>();
         services.AddScoped<ISpecializationService, SpecializationService>();
+        services.AddScoped<IAccountService, AccountService>();
 
         return services;
+    }
+
+    public static async Task SeedMediCareAsync(this IServiceProvider services)
+    {
+        await RoleSeeder.SeedRolesAsync(services);
     }
 }
