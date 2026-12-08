@@ -29,7 +29,17 @@ public static class DependencyInjection
             options.SendGridApiKey = configuration["SendGrid:ApiKey"];
             options.SendGridFromEmail = configuration["SendGrid:FromEmail"];
             options.SendGridFromName = configuration["SendGrid:FromName"];
+            options.SmtpHost = configuration["Smtp:Host"];
+            options.SmtpPort = int.TryParse(configuration["Smtp:Port"], out var smtpPort) ? smtpPort : 587;
+            options.SmtpUsername = configuration["Smtp:Username"];
+            options.SmtpPassword = configuration["Smtp:Password"];
+            options.SmtpFromEmail = configuration["Smtp:FromEmail"];
+            options.SmtpFromName = configuration["Smtp:FromName"];
+            options.TextbeeApiKey = configuration["Textbee:ApiKey"];
+            options.TextbeeBaseUrl = configuration["Textbee:BaseUrl"];
         });
+
+        services.AddHttpClient();
 
         services.AddSingleton<SpecializationFactory>();
         services.AddSingleton<AppointmentFactory>();
@@ -43,7 +53,9 @@ public static class DependencyInjection
         services.AddScoped<IAdminService, AdminService>();
         services.AddScoped<IReportService, ReportService>();
         services.AddScoped<SmsSender>();
+        services.AddScoped<TextbeeSmsSender>();
         services.AddScoped<EmailSender>();
+        services.AddScoped<SmtpEmailSender>();
         services.AddScoped<NotificationFactory>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IAccountService, AccountService>();
