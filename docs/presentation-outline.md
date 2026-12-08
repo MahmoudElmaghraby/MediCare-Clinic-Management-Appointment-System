@@ -20,8 +20,9 @@ one drives the demo.
   prescriptions with a print view.
 - Admin: approve doctors, manage patients and specializations, clinic
   settings, filtered appointments, reports with charts and PDF/Excel.
-- Notifications: in-app (SignalR), SMS (Twilio), email (SendGrid),
-  24-hour reminder sent once.
+- Notifications: in-app (SignalR), email via Gmail SMTP (free, no card),
+  24-hour reminder sent once. No SMS: Twilio free trials are blocked
+  in Egypt.
 
 ## 3. Architecture (2 minutes)
 
@@ -45,8 +46,9 @@ one drives the demo.
 
 - xUnit suite: unit tests per service plus integration tests with
   WebApplicationFactory; CI on GitHub Actions.
-- Deployment plan: App Service + Azure SQL + Azure SignalR
-  (`docs/azure-deployment.md`).
+- Deployment: live on MonsterASP free tier (no card) — .NET 8, 1 GB
+  SQL Server, HTTPS — at https://medicare-eg.runasp.net
+  (`docs/free-hosting.md`).
 
 ## 6. What we would do next
 
