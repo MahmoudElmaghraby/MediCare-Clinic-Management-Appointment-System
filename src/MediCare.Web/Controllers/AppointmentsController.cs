@@ -1,5 +1,6 @@
 using System.Security.Claims;
 
+using MediCare.Services;
 using MediCare.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -63,7 +64,7 @@ public class AppointmentsController : Controller
     {
         try
         {
-            await _appointments.RescheduleAsync(id, UserId, newStartAt.ToUniversalTime());
+            await _appointments.RescheduleAsync(id, UserId, CairoTime.ToUtc(newStartAt));
             TempData["Message"] = "Appointment rescheduled.";
         }
         catch (Exception ex)
