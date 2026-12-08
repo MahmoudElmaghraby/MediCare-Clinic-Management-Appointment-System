@@ -104,7 +104,15 @@
             }
             var calendar = new FullCalendar.Calendar(calendarEl, {
                 initialView: 'timeGridWeek',
-                timeZone: 'Africa/Cairo',
+                // 'local', not a named zone: FullCalendar did not apply
+                // timeZone: 'Africa/Cairo' in the browsers we tested (the
+                // grid rendered UTC, 2 hours before the dialog), while
+                // 'local' renders in the viewer's timezone — Africa/Cairo
+                // for every user of this clinic. The dialog still formats
+                // explicitly in Africa/Cairo and the submit still sends
+                // the exact UTC instant, so the booking is right whatever
+                // the viewer's timezone is.
+                timeZone: 'local',
                 headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay' },
                 events: function (info, successCallback, failureCallback) {
                     fetch('/api/doctors/@Model.Id/slots?from=' + encodeURIComponent(info.startStr) + '&to=' + encodeURIComponent(info.endStr))
